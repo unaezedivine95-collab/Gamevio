@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gamevio - simple mini games for Android</title>
+  <meta name="description" content="Gamevio is a free collection of seven simple mini games for Android: Snake, Tap the Critter, X and O, Memory Match, Number Guess, Quick Math and Color Match.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235B3FD0'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">Gamevio</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#games">Games</a>
+        <a href="#about">About</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <h1>Quick games for any spare minute</h1>
+        <p class="lead">Gamevio is a free collection of seven simple mini games for Android. Pick one, play for a minute, and get on with your day.</p>
+        <p class="actions">
+          <a class="btn primary" id="download-app" href="https://drive.google.com/drive/folders/1lZwP-LD9Q6ich4WC4hiiabC6-zyLF1bJ?usp=sharing" target="_blank" rel="noopener">Download Gamevio for Android</a>
+        </p>
+        <p class="fine">Free to play. Contains ads. Android APK download.</p>
+        <div class="download-stat" aria-live="polite">
+          <strong id="download-count">Loading…</strong>
+          <span>Gamevio downloads</span>
+          <small>Counts download-button clicks, not verified installations.</small>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div id="board" class="board" role="group" aria-label="Tic-tac-toe board"></div>
+        <p id="status" class="status" aria-live="polite">Your move. You are X.</p>
+        <button id="reset" class="btn small" type="button">New game</button>
+        <p class="caption">Try it: this is X and O, one of the seven games in the app.</p>
+        <noscript><p class="caption">Turn on JavaScript to play this demo.</p></noscript>
+      </div>
+    </section>
+
+    <section id="games" class="wrap section" aria-labelledby="games-title">
+      <h2 id="games-title">The seven games</h2>
+      <ul class="games">
+        <li style="--c:#2E9E5B"><span class="badge" aria-hidden="true">🐍</span><div><h3>Snake</h3><p>Swipe or use the arrows to eat and grow without hitting a wall or yourself.</p></div></li>
+        <li style="--c:#8B5E3C"><span class="badge" aria-hidden="true">🐹</span><div><h3>Tap the Critter</h3><p>Tap the critter when it pops up. Score as many taps as you can in 30 seconds.</p></div></li>
+        <li style="--c:#2F6FDE"><span class="badge" aria-hidden="true">❌</span><div><h3>X and O</h3><p>Classic tic-tac-toe for two players on one screen.</p></div></li>
+        <li style="--c:#4C4FC2"><span class="badge" aria-hidden="true">🧠</span><div><h3>Memory Match</h3><p>Flip cards and find every matching pair in as few moves as you can.</p></div></li>
+        <li style="--c:#12948E"><span class="badge" aria-hidden="true">🔢</span><div><h3>Number Guess</h3><p>Find the secret number from 1 to 100 using higher and lower hints.</p></div></li>
+        <li style="--c:#E07B1A"><span class="badge" aria-hidden="true">➕</span><div><h3>Quick Math</h3><p>Answer addition, subtraction and multiplication questions before time runs out.</p></div></li>
+        <li style="--c:#D6458A"><span class="badge" aria-hidden="true">🎨</span><div><h3>Color Match</h3><p>Tap the color of the text, not the word it spells. You have 30 seconds.</p></div></li>
+      </ul>
+    </section>
+
+    <section class="wrap section" aria-labelledby="know-title">
+      <h2 id="know-title">Good to know</h2>
+      <div class="facts">
+        <div>
+          <h3>Free, with ads</h3>
+          <p>Gamevio shows ads from third-party ad networks. An optional rewarded video lets you earn in-app coins.</p>
+        </div>
+        <div>
+          <h3>No account needed</h3>
+          <p>The games run on your device. You don't sign up or enter personal details to play.</p>
+        </div>
+        <div>
+          <h3>Your data</h3>
+          <p>Read the <a href="privacy.html">privacy policy</a> to see how ads and device information are handled.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap section about" aria-labelledby="about-title">
+      <h2 id="about-title">About the developer</h2>
+      <p>I'm Unaeze Divine, born in 2007. I make Gamevio with Flutter and publish it under Wonder.</p>
+      <p>Feedback and bug reports are welcome. Email <a href="mailto:unaezedivine95@gmail.com">unaezedivine95@gmail.com</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <p>&copy; 2026 Unaeze Divine, Wonder</p>
+      <p><a href="privacy.html">Privacy policy</a></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
