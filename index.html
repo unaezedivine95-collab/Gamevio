@@ -1,174 +1,97 @@
-(function () {
-  "use strict";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gamevio - simple mini games for Android</title>
+  <meta name="description" content="Gamevio is a free collection of seven fun mini games for Android: Adventure Run, Fruit Crush, Fruit Cutter, Lone Warrior, Ludo, Whot, and Tic Tac Toe.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235B3FD0'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  /* ---------- Download counter ---------- */
-  // Shared, free counter service. Change NAMESPACE to something unique to you.
-  var NAMESPACE = "gamevio-unaeze";
-  var KEY = "apk-downloads";
-  var API = "https://abacus.jasoncameron.dev";
-  var COUNT_ONCE_PER_DEVICE = true; // set false to count every click
-  var FLAG = "gamevio_download_counted";
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">Gamevio</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#games">Games</a>
+        <a href="#about">About</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
 
-  var countEl = document.getElementById("download-count");
-  var statEl = countEl ? countEl.closest(".download-stat") : null;
-  var dlBtn = document.getElementById("download-app");
-  var current = null;
+  <main id="main">
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <h1>Quick games for any spare minute</h1>
+        <p class="lead">Gamevio is a free collection of seven fun games for Android—from action runners and fruit puzzles to classic Ludo, Whot, and Tic Tac Toe.</p>
+        <p class="actions">
+          <a class="btn primary" id="download-app" href="https://drive.google.com/file/d/1Ots6uHX63n1l1UXnfvO1FVcsekZzh50u/view?usp=drive_link" target="https://drive.google.com/file/d/1Ots6uHX63n1l1UXnfvO1FVcsekZzh50u/view?usp=drive_link" rel="noopener">Download Gamevio for Android</a>
+        </p>
+        <p class="fine">Free to play. Contains ads. Android APK download.</p>
+        <div class="download-stat" aria-live="polite">
+          <strong id="download-count">Loading…</strong>
+          <span>Gamevio downloads</span>
+          <small>Counts download-button clicks, not verified installations.</small>
+        </div>
+      </div>
 
-  function show(n) {
-    current = n;
-    if (countEl) countEl.textContent = Number(n).toLocaleString("en-US");
-  }
+      <div class="board-wrap">
+        <div id="board" class="board" role="group" aria-label="Tic-tac-toe board"></div>
+        <p id="status" class="status" aria-live="polite">Your move. You are X.</p>
+        <button id="reset" class="btn small" type="button">New game</button>
+        <p class="caption">Try it: this is Tic Tac Toe, one of the seven games in the app.</p>
+        <noscript><p class="caption">Turn on JavaScript to play this demo.</p></noscript>
+      </div>
+    </section>
 
-  function request(path) {
-    return fetch(API + path).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
-  }
+    <section id="games" class="wrap section" aria-labelledby="games-title">
+      <h2 id="games-title">The seven games</h2>
+      <ul class="games">
+        <li style="--c:#2E9E5B"><span class="badge" aria-hidden="true">🏃</span><div><h3>Adventure Run</h3><p>Jump, dodge obstacles, and sprint as far as you can in a fast-paced endless run.</p></div></li>
+        <li style="--c:#D6458A"><span class="badge" aria-hidden="true">🍓</span><div><h3>Fruit Crush</h3><p>Match colorful fruits and clear combos to rack up high scores.</p></div></li>
+        <li style="--c:#E07B1A"><span class="badge" aria-hidden="true">🍉</span><div><h3>Fruit Cutter</h3><p>Swipe fast to slice flying fruit while avoiding hazards before time runs out.</p></div></li>
+        <li style="--c:#4C4FC2"><span class="badge" aria-hidden="true">⚔️</span><div><h3>Lone Warrior</h3><p>Battle waves of enemies and test your reflexes as a solo fighter.</p></div></li>
+        <li style="--c:#12948E"><span class="badge" aria-hidden="true">🎲</span><div><h3>Ludo</h3><p>Roll the dice and race your tokens home in the classic board game.</p></div></li>
+        <li style="--c:#8B5E3C"><span class="badge" aria-hidden="true">🃏</span><div><h3>Whot</h3><p>Match shapes and numbers and be the first player to empty your hand.</p></div></li>
+        <li style="--c:#2F6FDE"><span class="badge" aria-hidden="true">❌</span><div><h3>Tic Tac Toe</h3><p>Classic X and O strategy for quick matches anytime.</p></div></li>
+      </ul>
+    </section>
 
-  function loadCount() {
-    request("/get/" + NAMESPACE + "/" + KEY)
-      .then(function (d) { show(d.value || 0); })
-      .catch(function () {
-        // key does not exist yet: create it at 0
-        request("/create/" + NAMESPACE + "/" + KEY + "?initializer=0")
-          .then(function () { show(0); })
-          .catch(function () { if (countEl) countEl.textContent = "-"; });
-      });
-  }
+    <section class="wrap section" aria-labelledby="know-title">
+      <h2 id="know-title">Good to know</h2>
+      <div class="facts">
+        <div>
+          <h3>Free, with ads</h3>
+          <p>Gamevio shows ads from third-party ad networks. An optional rewarded video lets you earn in-app coins.</p>
+        </div>
+        <div>
+          <h3>No account needed</h3>
+          <p>The games run on your device. You don't sign up or enter personal details to play.</p>
+        </div>
+        <div>
+          <h3>Your data</h3>
+          <p>Read the <a href="privacy.html">privacy policy</a> to see how ads and device information are handled.</p>
+        </div>
+      </div>
+    </section>
 
-  function alreadyCounted() {
-    try { return COUNT_ONCE_PER_DEVICE && localStorage.getItem(FLAG) === "1"; }
-    catch (e) { return false; }
-  }
+    <section id="about" class="wrap section about" aria-labelledby="about-title">
+      <h2 id="about-title">About the developer</h2>
+      <p>I'm Unaeze Divine, born in 2007. I make Gamevio with Flutter and publish it under Wonder.</p>
+      <p>Feedback and bug reports are welcome. Email <a href="mailto:unaezedivine95@gmail.com">unaezedivine95@gmail.com</a>.</p>
+    </section>
+  </main>
 
-  function registerDownload() {
-    if (alreadyCounted()) return;
-    try { localStorage.setItem(FLAG, "1"); } catch (e) {}
-    // show the new number right away, then confirm with the server value
-    if (current !== null) show(current + 1);
-    if (statEl) {
-      statEl.classList.remove("bump");
-      void statEl.offsetWidth;
-      statEl.classList.add("bump");
-    }
-    request("/hit/" + NAMESPACE + "/" + KEY)
-      .then(function (d) { if (typeof d.value === "number") show(d.value); })
-      .catch(function () {});
-  }
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <p>&copy; 2026 Unaeze Divine, Wonder</p>
+      <p><a href="privacy.html">Privacy policy</a></p>
+    </div>
+  </footer>
 
-  if (dlBtn) dlBtn.addEventListener("click", registerDownload);
-  loadCount();
-
-  /* ---------- Tic Tac Toe demo ---------- */
-  var boardEl = document.getElementById("board");
-  var statusEl = document.getElementById("status");
-  var resetBtn = document.getElementById("reset");
-  if (!boardEl) return;
-
-  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  var cells = [];
-  var state, over, busy;
-
-  function build() {
-    boardEl.innerHTML = "";
-    cells = [];
-    for (var i = 0; i < 9; i++) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "cell";
-      b.setAttribute("aria-label", "Square " + (i + 1) + ", empty");
-      (function (idx) { b.addEventListener("click", function () { play(idx); }); })(i);
-      boardEl.appendChild(b);
-      cells.push(b);
-    }
-  }
-
-  function winner(s) {
-    for (var i = 0; i < LINES.length; i++) {
-      var l = LINES[i];
-      if (s[l[0]] && s[l[0]] === s[l[1]] && s[l[0]] === s[l[2]]) return { who: s[l[0]], line: l };
-    }
-    return null;
-  }
-
-  function mark(i, who) {
-    state[i] = who;
-    cells[i].textContent = who;
-    cells[i].classList.add(who.toLowerCase());
-    cells[i].disabled = true;
-    cells[i].setAttribute("aria-label", "Square " + (i + 1) + ", " + who);
-  }
-
-  function minimax(s, turn) {
-    var w = winner(s);
-    if (w) return w.who === "O" ? 1 : -1;
-    if (s.every(Boolean)) return 0;
-    var best = turn === "O" ? -2 : 2;
-    for (var i = 0; i < 9; i++) {
-      if (!s[i]) {
-        s[i] = turn;
-        var v = minimax(s, turn === "O" ? "X" : "O");
-        s[i] = null;
-        best = turn === "O" ? Math.max(best, v) : Math.min(best, v);
-      }
-    }
-    return best;
-  }
-
-  function computerMove() {
-    var empty = [], i;
-    for (i = 0; i < 9; i++) if (!state[i]) empty.push(i);
-    // sometimes plays a random move so the demo is beatable
-    if (Math.random() < 0.25) return empty[Math.floor(Math.random() * empty.length)];
-    var bestScore = -2, pick = empty[0];
-    empty.forEach(function (m) {
-      state[m] = "O";
-      var sc = minimax(state, "X");
-      state[m] = null;
-      if (sc > bestScore) { bestScore = sc; pick = m; }
-    });
-    return pick;
-  }
-
-  function finish() {
-    var w = winner(state);
-    if (w) {
-      over = true;
-      w.line.forEach(function (i) { cells[i].classList.add("win"); });
-      cells.forEach(function (c) { c.disabled = true; });
-      statusEl.textContent = w.who === "X" ? "You win! Nice one." : "The computer wins. Try again?";
-      return true;
-    }
-    if (state.every(Boolean)) {
-      over = true;
-      statusEl.textContent = "It's a draw.";
-      return true;
-    }
-    return false;
-  }
-
-  function play(i) {
-    if (over || busy || state[i]) return;
-    mark(i, "X");
-    if (finish()) return;
-    busy = true;
-    statusEl.textContent = "Computer is thinking…";
-    setTimeout(function () {
-      mark(computerMove(), "O");
-      busy = false;
-      if (!finish()) statusEl.textContent = "Your move. You are X.";
-    }, 450);
-  }
-
-  function reset() {
-    state = Array(9).fill(null);
-    over = false;
-    busy = false;
-    build();
-    statusEl.textContent = "Your move. You are X.";
-  }
-
-  resetBtn.addEventListener("click", reset);
-  reset();
-})();
+  <script src="script.js"></script>
+</body>
+</html>
