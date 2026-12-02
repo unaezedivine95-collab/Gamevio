@@ -54,7 +54,27 @@ a:hover{color:#fff}
 .site-nav a{color:var(--muted);text-decoration:none;font-weight:500}
 .site-nav a:hover{color:#fff}
 
-/* install guide (top of page) */
+/* top download bar: button + counter side by side */
+.top-cta{padding-top:1.6rem}
+.cta-row{display:flex;align-items:stretch;gap:.8rem}
+.cta-row .btn.primary{
+  flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:1rem 1.4rem;font-size:1.1rem;line-height:1.25;
+}
+.cta-fine{color:var(--muted);font-size:.92rem;margin:.7rem 0 0}
+
+.download-stat{
+  flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;
+  padding:.6rem 1.1rem;text-align:center;
+  background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);
+}
+.download-stat strong{font-family:var(--head);font-size:1.7rem;line-height:1;color:var(--o);font-variant-numeric:tabular-nums}
+.download-stat span{font-weight:700;font-size:.85rem;line-height:1.2}
+.download-stat small{color:var(--muted);font-size:.7rem;line-height:1.2;max-width:12em}
+.download-stat.bump strong{animation:bump .6s ease}
+@keyframes bump{40%{transform:scale(1.18);color:#fff}}
+
+/* install guide */
 .install{
   margin-top:1.6rem;padding:1.4rem 1.6rem;border-radius:var(--radius);
   background:linear-gradient(180deg,rgba(255,207,92,.10),rgba(255,207,92,.04));
@@ -76,9 +96,7 @@ a:hover{color:#fff}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;padding:3rem 0 3rem}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
-.lead{font-size:1.2rem;color:var(--muted);max-width:34em;margin:1.2rem 0 1.8rem}
-.actions{margin:0}
-.fine{color:var(--muted);font-size:.92rem;margin:.9rem 0 1.6rem}
+.lead{font-size:1.2rem;color:var(--muted);max-width:34em;margin:1.2rem 0 0}
 
 .btn{
   display:inline-block;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;
@@ -89,16 +107,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 .btn.primary{background:linear-gradient(135deg,var(--brand),#5b3fd0);border-color:transparent;color:#fff;box-shadow:0 10px 30px -8px rgba(122,92,255,.7)}
 .btn.primary:hover{box-shadow:0 14px 36px -8px rgba(122,92,255,.95)}
 .btn.small{padding:.5rem 1.1rem;font-size:.95rem}
-
-.download-stat{
-  display:inline-flex;flex-direction:column;gap:.1rem;padding:1rem 1.4rem;
-  background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);
-}
-.download-stat strong{font-family:var(--head);font-size:2.2rem;line-height:1;color:var(--o);font-variant-numeric:tabular-nums}
-.download-stat span{font-weight:700}
-.download-stat small{color:var(--muted);font-size:.8rem}
-.download-stat.bump strong{animation:bump .6s ease}
-@keyframes bump{40%{transform:scale(1.18);color:#fff}}
 
 /* tic tac toe */
 .board-wrap{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.6rem;background:var(--bg-2);border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
@@ -143,6 +151,12 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 @media (max-width:820px){
   .hero{grid-template-columns:1fr;padding-top:2rem;gap:2.2rem}
 }
+@media (max-width:420px){
+  .cta-row{gap:.6rem}
+  .cta-row .btn.primary{padding:.8rem 1rem;font-size:1rem}
+  .download-stat{padding:.5rem .8rem}
+  .download-stat small{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -172,12 +186,25 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 
   <main id="main">
 
-    <!-- HOW TO INSTALL (top of page) -->
+    <!-- DOWNLOAD BUTTON + COUNTER (top of page, side by side) -->
+    <section class="wrap top-cta" aria-label="Download Gamevio">
+      <div class="cta-row">
+        <a class="btn primary" id="download-app" href="https://drive.google.com/uc?export=download&id=1_h5SxFQ98CiRTHUSEYloXvKWvx2X9fpC" target="_blank" rel="noopener">Download Gamevio for Android</a>
+        <div class="download-stat" aria-live="polite">
+          <strong id="download-count">Loading…</strong>
+          <span>Downloads</span>
+          <small>Counts download-button clicks, not verified installations.</small>
+        </div>
+      </div>
+      <p class="cta-fine">Free to play. Contains ads. Android APK download. After downloading, follow the install steps below.</p>
+    </section>
+
+    <!-- HOW TO INSTALL -->
     <section class="wrap install" id="install" aria-labelledby="install-title">
       <h2 id="install-title">How to download and install Gamevio</h2>
       <p class="sub">Gamevio is an Android APK file, so the steps are a little different from the Play Store.</p>
       <ol>
-        <li><strong>Tap the "Download Gamevio for Android" button</strong> below. The file saves to your phone's <strong>Downloads</strong> folder. If Google shows a "can't scan for viruses" page, tap <strong>Download anyway</strong>.</li>
+        <li><strong>Tap the "Download Gamevio for Android" button</strong> at the top of this page. The file saves to your phone's <strong>Downloads</strong> folder. If Google shows a "can't scan for viruses" page, tap <strong>Download anyway</strong>.</li>
         <li><strong>Open your file folder</strong> (the <strong>Files</strong> or <strong>My Files</strong> app, then <strong>Downloads</strong>), or tap <strong>Open</strong> on the download notification.</li>
         <li><strong>Tap the Gamevio file</strong> (it ends in <strong>.apk</strong>) to start the install.</li>
         <li><strong>Skip all security messages.</strong> If your phone says the file "may be harmful", or "Install unknown apps" is blocked, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong>, then go back. If Play Protect appears, tap <strong>More details</strong> then <strong>Install anyway</strong> (or <strong>Install without scanning</strong>).</li>
@@ -190,15 +217,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       <div class="hero-copy">
         <h1>Quick games for any spare minute</h1>
         <p class="lead">Gamevio is a free collection of seven fun games for Android, from action runners and fruit puzzles to classic Ludo, Whot, and Tic Tac Toe.</p>
-        <p class="actions">
-          <a class="btn primary" id="download-app" href="https://drive.google.com/uc?export=download&id=1_h5SxFQ98CiRTHUSEYloXvKWvx2X9fpC" target="_blank" rel="noopener">Download Gamevio for Android</a>
-        </p>
-        <p class="fine">Free to play. Contains ads. Android APK download. After downloading, follow the install steps above.</p>
-        <div class="download-stat" aria-live="polite">
-          <strong id="download-count">Loading…</strong>
-          <span>Gamevio downloads</span>
-          <small>Counts download-button clicks, not verified installations.</small>
-        </div>
       </div>
 
       <div class="board-wrap">
