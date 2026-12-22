@@ -52,6 +52,7 @@ a:hover{color:#fff}
 .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--head);font-weight:800;font-size:1.35rem;color:var(--text);text-decoration:none}
 .logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#5b3fd0);color:#fff;font-size:1.1rem}
 .site-nav{display:flex;gap:1.4rem}
+@media (max-width:420px){.site-nav{gap:.8rem;font-size:.95rem}}
 .site-nav a{color:var(--muted);text-decoration:none;font-weight:500}
 .site-nav a:hover{color:#fff}
 
@@ -176,16 +177,19 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 
   <header class="site-header">
     <div class="wrap bar">
-      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">G</span>Gamevio</a>
+      <a class="brand" href="index.html" title="Home"><span class="logo" aria-hidden="true">G</span>Gamevio</a>
       <nav class="site-nav" aria-label="Main">
         <a href="#games">Games</a>
         <a href="#about">About</a>
         <a href="privacy.html">Privacy</a>
+        <a id="ads-tab" href="index.html?ads">Ads</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
+
+    <p id="ads-note" class="wrap" role="status" hidden>Tap anywhere on this page to see a sponsor’s ad.</p>
 
     <!-- DOWNLOAD BUTTON + COUNTER (top of page, side by side) -->
     <section class="wrap top-cta" aria-label="Download Gamevio">
@@ -463,12 +467,24 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 
 </script>
 
-  <!-- PopCash popunder -->
+  <!-- Ads: only the Ads tab shows them -->
   <script type="text/javascript">
-    var uid = '508358';
-    var wid = '760774';
-    var pop_tag = document.createElement('script');pop_tag.src='//cdn.popcash.net/show.js';document.body.appendChild(pop_tag);
-    pop_tag.onerror = function() {pop_tag = document.createElement('script');pop_tag.src='//cdn2.popcash.net/show.js';document.body.appendChild(pop_tag)};
+    // Paste your Adsterra Smartlink between the quotes to open an ad on EVERY tap of the Ads tab.
+    var AD_LINK = "";
+
+    var adsTab = document.getElementById('ads-tab');
+    if (AD_LINK) {
+      adsTab.href = AD_LINK;
+      adsTab.target = '_blank';
+      adsTab.rel = 'noopener sponsored';
+    } else if (location.search === '?ads') {
+      // PopCash popunder, loaded only in the Ads view
+      document.getElementById('ads-note').hidden = false;
+      var uid = '508358';
+      var wid = '760774';
+      var pop_tag = document.createElement('script');pop_tag.src='//cdn.popcash.net/show.js';document.body.appendChild(pop_tag);
+      pop_tag.onerror = function() {pop_tag = document.createElement('script');pop_tag.src='//cdn2.popcash.net/show.js';document.body.appendChild(pop_tag)};
+    }
   </script>
 </body>
 </html>
