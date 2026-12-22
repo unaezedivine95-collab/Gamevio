@@ -48,10 +48,10 @@ a:hover{color:#fff}
 
 /* header */
 .site-header{position:sticky;top:0;z-index:20;background:rgba(18,14,38,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
+.bar{flex-wrap:wrap;gap:.4rem;display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
 .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--head);font-weight:800;font-size:1.35rem;color:var(--text);text-decoration:none}
 .logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#5b3fd0);color:#fff;font-size:1.1rem}
-.site-nav{display:flex;gap:1.4rem}
+.site-nav{display:flex;flex-wrap:wrap;gap:1.4rem}
 @media (max-width:420px){.site-nav{gap:.8rem;font-size:.95rem}}
 .site-nav a{color:var(--muted);text-decoration:none;font-weight:500}
 .site-nav a:hover{color:#fff}
@@ -183,6 +183,7 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
         <a href="#about">About</a>
         <a href="privacy.html">Privacy</a>
         <a id="ads-tab" href="index.html?ads">Ads</a>
+        <a href="index.html?videos">Videos Ads</a>
       </nav>
     </div>
   </header>
@@ -190,6 +191,15 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
   <main id="main">
 
     <p id="ads-note" class="wrap" role="status" hidden>Tap anywhere on this page to see a sponsor’s ad.</p>
+
+    <!-- VIDEOS ADS (shown only on index.html?videos) -->
+    <section id="video-ads" class="wrap section" aria-labelledby="video-title" hidden>
+      <h2 id="video-title">Videos Ads</h2>
+      <p>Press play to watch. A sponsor’s video ad plays first.</p>
+      <video id="ad-video" playsinline style="width:100%;max-width:720px;aspect-ratio:16/9">
+        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+      </video>
+    </section>
 
     <!-- DOWNLOAD BUTTON + COUNTER (top of page, side by side) -->
     <section class="wrap top-cta" aria-label="Download Gamevio">
@@ -484,6 +494,29 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       var wid = '760774';
       var pop_tag = document.createElement('script');pop_tag.src='//cdn.popcash.net/show.js';document.body.appendChild(pop_tag);
       pop_tag.onerror = function() {pop_tag = document.createElement('script');pop_tag.src='//cdn2.popcash.net/show.js';document.body.appendChild(pop_tag)};
+    }
+  </script>
+
+  <!-- ExoClick video ad, zone 6146702 -->
+  <script>
+    if (location.search === '?videos') {
+      document.getElementById('video-ads').hidden = false;
+      var fp = document.createElement('script');
+      fp.src = 'https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js';
+      fp.onload = function () {
+        fluidPlayer('ad-video', {
+          layoutControls: { fillToContainer: false },
+          vastOptions: {
+            adList: [{
+              roll: 'preRoll',
+              // block_ad_types=101 blocks adult (NSFW) ads
+              vastTag: 'https://s.magsrv.com/v1/vast.php?idzone=6146702&block_ad_types=101'
+            }],
+            adCTAText: 'Advertisement'
+          }
+        });
+      };
+      document.body.appendChild(fp);
     }
   </script>
 </body>
