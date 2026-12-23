@@ -1,71 +1,161 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gamevio video ad</title>
+<title>Gamevio Video Ads</title>
+
 <style>
-  body { margin:0; background:#000; color:#fff; font-family:sans-serif; text-align:center }
-  p { padding:16px }
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: sans-serif;
+    text-align: center;
+  }
+
+  .ads-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 4px;
+  }
+
+  .ad-box {
+    width: 100%;
+    height: 50vh;
+    position: relative;
+    background: #111;
+    overflow: hidden;
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ad-label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 5;
+    background: rgba(0,0,0,.7);
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  #info {
+    padding: 8px;
+    margin: 0;
+  }
 </style>
 </head>
+
 <body>
-<video id="v" playsinline style="width:100%;aspect-ratio:16/9">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-</video>
-<p id="info"></p>
+
+<div class="ads-container">
+
+  <div class="ad-box">
+    <span class="ad-label">Advertisement 1</span>
+    <video id="v1" playsinline muted autoplay>
+      <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="ad-box">
+    <span class="ad-label">Advertisement 2</span>
+    <video id="v2" playsinline muted autoplay>
+      <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+    </video>
+  </div>
+
+</div>
+
+<p id="info">Loading both advertisements...</p>
+
 <script>
-  // "Ads" only exists inside the app; in a normal browser this just logs.
-  function send(m) { if (window.Ads) { Ads.postMessage(m); } else { console.log(m); } }
-  window.open = function (u) { send('open:' + u); return null; };
-
-  // ?n=2 means two ads in a row; i is the one playing now.
-  var q = new URLSearchParams(location.search);
-  var total = Math.min(8, Math.max(1, +q.get('n') || 2));
-  var i = Math.min(total, Math.max(1, +q.get('i') || 1));
-  document.getElementById('info').textContent = 'Ad ' + i + ' of ' + total;
-
-  var over = false;
-  function finish(result) {
-    if (over) return;
-    over = true;
-    if (result === 'watched' && i < total) {
-      location.replace('ad.html?n=' + total + '&i=' + (i + 1));
+  function send(m) {
+    if (window.Ads) {
+      Ads.postMessage(m);
     } else {
-      send(result);
+      console.log(m);
     }
   }
 
-  function start() {
-    try {
-      fluidPlayer('v', {
-        // browsers only allow muted autoplay; the app allows sound
-        layoutControls: { fillToContainer: false, autoPlay: true, mute: !window.Ads },
-        vastOptions: {
-          vastTimeout: 15000, // default is 5s, too short on slow mobile data
-          adList: [{
-            roll: 'preRoll',
-            // block_ad_types=101 blocks adult (NSFW) ads
-            vastTag: 'https://s.magsrv.com/v1/vast.php?idzone=6147592&block_ad_types=101'
-          }],
-          adCTAText: 'Advertisement',
-          vastAdvanced: {
-            vastVideoEndedCallback: function () { finish('watched'); },
-            vastVideoSkippedCallback: function () { finish('closed'); },
-            noVastVideoCallback: function () {
-              // a later ad that is missing must not take away the reward
-              finish(i > 1 ? 'watched' : 'unavailable:the ad server returned no ad');
-            }
-          }
+  window.open = function(u) {
+    send('open:' + u);
+    return null;
+  };
+
+  const videos = [
+    document.getElementById('v1'),
+    document.getElementById('v2')
+  ];
+
+  const completed = [false, false];
+  let finished = false;
+
+  function finishAd(index) {
+    if (completed[index] || finished) return;
+
+    completed[index] = true;
+
+    if (completed.every(Boolean)) {
+      finished = true;
+      document.getElementById('info').textContent =
+        'Both advertisements completed!';
+
+      send('watched');
+    } else {
+      document.getElementById('info').textContent =
+        'One advertisement completed. Waiting for the other...';
+    }
+  }
+
+  function startAds() {
+    let readyCount = 0;
+
+    videos.forEach((video, index) => {
+
+      video.addEventListener('ended', function() {
+        finishAd(index);
+      });
+
+      video.addEventListener('error', function() {
+        if (!finished) {
+          finished = true;
+          send('unavailable:video ' + (index + 1) + ' failed');
         }
       });
-      send('ready');
-    } catch (e) {
-      send('unavailable:player error ' + e.message);
-    }
+
+      video.addEventListener('canplay', function() {
+        readyCount++;
+
+        if (readyCount === 2) {
+          document.getElementById('info').textContent =
+            'Both advertisements are ready.';
+        }
+      });
+
+      video.play().catch(function(error) {
+        send('autoplay-blocked:' + error.message);
+      });
+    });
+
+    send('ready');
   }
+
+  startAds();
 </script>
-<script src="https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js"
-  onload="start()" onerror="send('unavailable:ad player did not load')"></script>
+
 </body>
 </html>
+```
