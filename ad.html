@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamevio video ad</title>
+<style>
+  body { margin:0; background:#000; color:#fff; font-family:sans-serif; text-align:center }
+  p { padding:16px }
+</style>
+</head>
+<body>
+<video id="v" playsinline style="width:100%;aspect-ratio:16/9">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+</video>
+<p>Press play. A sponsor's video ad plays first.</p>
+<script>
+  // "Ads" only exists inside the app; in a normal browser this just logs.
+  function send(m) { if (window.Ads) { Ads.postMessage(m); } else { console.log(m); } }
+  window.open = function (u) { send('open:' + u); return null; };
+
+  function start() {
+    try {
+      fluidPlayer('v', {
+        layoutControls: { fillToContainer: false },
+        vastOptions: {
+          vastTimeout: 15000, // default is 5s, too short on slow mobile data
+          adList: [{
+            roll: 'preRoll',
+            // block_ad_types=101 blocks adult (NSFW) ads
+            vastTag: 'https://s.magsrv.com/v1/vast.php?idzone=6147592&block_ad_types=101'
+          }],
+          adCTAText: 'Advertisement',
+          vastAdvanced: {
+            vastVideoEndedCallback: function () { send('watched'); },
+            vastVideoSkippedCallback: function () { send('closed'); },
+            noVastVideoCallback: function () { send('unavailable:the ad server returned no ad'); }
+          }
+        }
+      });
+      send('ready');
+    } catch (e) {
+      send('unavailable:player error ' + e.message);
+    }
+  }
+</script>
+<script src="https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js"
+  onload="start()" onerror="send('unavailable:ad player did not load')"></script>
+</body>
+</html>
