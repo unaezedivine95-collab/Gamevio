@@ -13,16 +13,34 @@
 <video id="v" playsinline style="width:100%;aspect-ratio:16/9">
   <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
 </video>
-<p>Press play. A sponsor's video ad plays first.</p>
+<p id="info"></p>
 <script>
   // "Ads" only exists inside the app; in a normal browser this just logs.
   function send(m) { if (window.Ads) { Ads.postMessage(m); } else { console.log(m); } }
   window.open = function (u) { send('open:' + u); return null; };
 
+  // ?n=2 means two ads in a row; i is the one playing now.
+  var q = new URLSearchParams(location.search);
+  var total = Math.min(8, Math.max(1, +q.get('n') || 2));
+  var i = Math.min(total, Math.max(1, +q.get('i') || 1));
+  document.getElementById('info').textContent = 'Ad ' + i + ' of ' + total;
+
+  var over = false;
+  function finish(result) {
+    if (over) return;
+    over = true;
+    if (result === 'watched' && i < total) {
+      location.replace('ad.html?n=' + total + '&i=' + (i + 1));
+    } else {
+      send(result);
+    }
+  }
+
   function start() {
     try {
       fluidPlayer('v', {
-        layoutControls: { fillToContainer: false },
+        // browsers only allow muted autoplay; the app allows sound
+        layoutControls: { fillToContainer: false, autoPlay: true, mute: !window.Ads },
         vastOptions: {
           vastTimeout: 15000, // default is 5s, too short on slow mobile data
           adList: [{
@@ -32,9 +50,12 @@
           }],
           adCTAText: 'Advertisement',
           vastAdvanced: {
-            vastVideoEndedCallback: function () { send('watched'); },
-            vastVideoSkippedCallback: function () { send('closed'); },
-            noVastVideoCallback: function () { send('unavailable:the ad server returned no ad'); }
+            vastVideoEndedCallback: function () { finish('watched'); },
+            vastVideoSkippedCallback: function () { finish('closed'); },
+            noVastVideoCallback: function () {
+              // a later ad that is missing must not take away the reward
+              finish(i > 1 ? 'watched' : 'unavailable:the ad server returned no ad');
+            }
           }
         }
       });
