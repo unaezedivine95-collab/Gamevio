@@ -10,10 +10,10 @@
 </style>
 </head>
 <body>
-<video id="v" playsinline style="width:100%;aspect-ratio:16/9">
+<video id="v" autoplay playsinline style="width:100%;aspect-ratio:16/9">
   <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
 </video>
-<p>Press play. A sponsor's video ad plays first.</p>
+<p>Your sponsor's video ad will start automatically.</p>
 <script>
   // "Ads" only exists inside the app; in a normal browser this just logs.
   function send(m) { if (window.Ads) { Ads.postMessage(m); } else { console.log(m); } }
@@ -21,8 +21,12 @@
 
   function start() {
     try {
-      fluidPlayer('v', {
-        layoutControls: { fillToContainer: false },
+      var video = document.getElementById('v');
+      var started = false;
+      video.addEventListener('play', function () { started = true; });
+
+      var player = fluidPlayer('v', {
+        layoutControls: { fillToContainer: false, autoPlay: true },
         vastOptions: {
           vastTimeout: 15000, // default is 5s, too short on slow mobile data
           adList: [{
@@ -38,6 +42,15 @@
           }
         }
       });
+
+      // Backup: if nothing has started after 2 seconds, press play once.
+      setTimeout(function () { if (!started) player.play(); }, 2000);
+
+      // Carry on with the ad when the user comes back from an ad click.
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && started && video.paused && !video.ended) video.play();
+      });
+
       send('ready');
     } catch (e) {
       send('unavailable:player error ' + e.message);
