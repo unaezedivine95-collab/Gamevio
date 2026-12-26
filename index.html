@@ -1,339 +1,233 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="ppck-ver" content="3d9d863ec6a499bd062602feed949c66" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#120e26">
-  <title>Gamevio - simple mini games for Android</title>
-  <meta name="description" content="Gamevio is a free collection of seven fun mini games for Android: Adventure Run, Fruit Crush, Fruit Cutter, Lone Warrior, Ludo, Whot, and Tic Tac Toe.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235B3FD0'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
-:root{
-  --bg:#120e26;
-  --bg-2:#1a1436;
-  --card:#211a45;
-  --line:#342b63;
-  --text:#f1eeff;
-  --muted:#a9a2cf;
-  --brand:#7a5cff;
-  --brand-2:#9b83ff;
-  --x:#ff7ab6;
-  --o:#4fe0d4;
-  --warn:#ffcf5c;
-  --radius:18px;
-  --head:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;
-  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120e26">
+<title>Gamevio - simple mini games for Android</title>
+<meta name="description" content="Gamevio is a free collection of seven fun mini games for Android: Adventure Run, Fruit Crush, Fruit Cutter, Lone Warrior, Ludo, Whot, and Tic Tac Toe.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235B3FD0'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120e26;--bg-2:#1a1436;--card:#211a45;--line:#342b63;--text:#f1eeff;--muted:#a9a2cf;--brand:#7a5cff;--brand-2:#9b83ff;--x:#ff7ab6;--o:#4fe0d4;--warn:#ffcf5c;--radius:18px;--head:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{
-  margin:0;font-family:var(--body);font-size:1.05rem;line-height:1.6;color:var(--text);
-  background:
-    radial-gradient(900px 500px at 85% -10%,rgba(122,92,255,.28),transparent 60%),
-    radial-gradient(700px 400px at -10% 30%,rgba(79,224,212,.10),transparent 60%),
-    var(--bg);
-  background-attachment:fixed;
-}
+body{margin:0;font-family:var(--body);font-size:1.05rem;line-height:1.6;color:var(--text);background:radial-gradient(900px 500px at 85% -10%,rgba(122,92,255,.28),transparent 60%),radial-gradient(700px 400px at -10% 30%,rgba(79,224,212,.10),transparent 60%),var(--bg);background-attachment:fixed}
 a{color:var(--brand-2)}
 a:hover{color:#fff}
 :focus-visible{outline:3px solid var(--o);outline-offset:3px;border-radius:6px}
 .wrap{width:min(1100px,100% - 2.5rem);margin-inline:auto}
 .skip{position:absolute;left:-999px;top:0;background:#fff;color:#000;padding:.6rem 1rem;z-index:100}
 .skip:focus{left:1rem;top:1rem}
-
-/* header */
 .site-header{position:sticky;top:0;z-index:20;background:rgba(18,14,38,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar{flex-wrap:wrap;gap:.4rem;display:flex;align-items:center;justify-content:space-between;padding:.8rem 0}
 .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--head);font-weight:800;font-size:1.35rem;color:var(--text);text-decoration:none}
 .logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#5b3fd0);color:#fff;font-size:1.1rem}
 .site-nav{display:flex;flex-wrap:wrap;gap:1.4rem}
-@media (max-width:420px){.site-nav{gap:.8rem;font-size:.95rem}}
 .site-nav a{color:var(--muted);text-decoration:none;font-weight:500}
 .site-nav a:hover{color:#fff}
-
-/* top download bar: button + counter side by side */
 .top-cta{padding-top:1.6rem}
 .cta-row{display:flex;align-items:stretch;gap:.8rem}
-.cta-row .btn.primary{
-  flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;
-  padding:1rem 1.4rem;font-size:1.1rem;line-height:1.25;
-}
+.cta-row .btn.primary{flex:1 1 auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem 1.4rem;font-size:1.1rem;line-height:1.25}
 .cta-fine{color:var(--muted);font-size:.92rem;margin:.7rem 0 0}
-
-.download-stat{
-  flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;
-  padding:.6rem 1.1rem;text-align:center;
-  background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);
-}
+.download-stat{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.05rem;padding:.6rem 1.1rem;text-align:center;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius)}
 .download-stat strong{font-family:var(--head);font-size:1.7rem;line-height:1;color:var(--o);font-variant-numeric:tabular-nums}
 .download-stat span{font-weight:700;font-size:.85rem;line-height:1.2}
 .download-stat small{color:var(--muted);font-size:.7rem;line-height:1.2;max-width:12em}
 .download-stat.bump strong{animation:bump .6s ease}
 @keyframes bump{40%{transform:scale(1.18);color:#fff}}
-
-/* install guide */
-.install{
-  margin-top:1.6rem;padding:1.4rem 1.6rem;border-radius:var(--radius);
-  background:linear-gradient(180deg,rgba(255,207,92,.10),rgba(255,207,92,.04));
-  border:1px solid rgba(255,207,92,.45);
-}
-.install h2{font-size:1.35rem;margin:0 0 .3rem;color:var(--warn)}
-.install .sub{margin:0 0 1rem;color:var(--muted);font-size:.98rem}
-.install ol{margin:0;padding-left:0;list-style:none;counter-reset:step;display:grid;gap:.7rem}
-.install li{counter-increment:step;position:relative;padding-left:2.6rem}
-.install li::before{
-  content:counter(step);position:absolute;left:0;top:.05rem;width:1.8rem;height:1.8rem;border-radius:50%;
-  display:grid;place-items:center;background:var(--warn);color:#1a1436;font-weight:800;font-size:.95rem;
-}
-.install li strong{color:#fff}
-.install .note{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);color:var(--muted);font-size:.93rem}
-.install .note strong{color:var(--warn)}
-
-/* hero */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;padding:3rem 0 3rem}
+.install{margin-top:1.6rem;padding:1.4rem 1.6rem;border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,207,92,.10),rgba(255,207,92,.04));border:1px solid rgba(255,207,92,.45)}
+.install h2,.popup h2{font-size:1.35rem;margin:0 0 .3rem;color:var(--warn)}
+.install .sub,.popup .sub{margin:0 0 1rem;color:var(--muted);font-size:.98rem}
+.steps{margin:0;padding-left:1.3rem;display:grid;gap:.6rem}
+.steps li::marker{color:var(--warn);font-weight:700}
+.note{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);color:var(--muted);font-size:.93rem}
+.popup{width:min(480px,100% - 2rem);max-height:85vh;overflow:auto;padding:1.4rem;border-radius:var(--radius);background:var(--card);color:var(--text);border:1px solid rgba(255,207,92,.45)}
+.popup::backdrop{background:rgba(0,0,0,.7)}
+.popup .btn{margin-top:1rem;width:100%}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;padding:3rem 0}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
 .lead{font-size:1.2rem;color:var(--muted);max-width:34em;margin:1.2rem 0 0}
-
-.btn{
-  display:inline-block;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;
-  padding:.85rem 1.5rem;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);
-  transition:transform .15s,background .15s,box-shadow .15s;
-}
+.btn{display:inline-block;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;padding:.85rem 1.5rem;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);color:#fff}
 .btn.primary{background:linear-gradient(135deg,var(--brand),#5b3fd0);border-color:transparent;color:#fff;box-shadow:0 10px 30px -8px rgba(122,92,255,.7)}
-.btn.primary:hover{box-shadow:0 14px 36px -8px rgba(122,92,255,.95)}
 .btn.small{padding:.5rem 1.1rem;font-size:.95rem}
-
-/* tic tac toe */
 .board-wrap{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.6rem;background:var(--bg-2);border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(300px,100%)}
-.cell{
-  aspect-ratio:1;border:0;border-radius:16px;background:var(--card);color:var(--text);
-  font-family:var(--head);font-weight:800;font-size:2.8rem;cursor:pointer;transition:background .15s,transform .1s;
-}
+.cell{aspect-ratio:1;border:0;border-radius:16px;background:var(--card);color:var(--text);font-family:var(--head);font-weight:800;font-size:2.8rem;cursor:pointer}
 .cell:hover:not(:disabled){background:#2c2358}
-.cell:active:not(:disabled){transform:scale(.95)}
 .cell:disabled{cursor:default}
 .cell.x{color:var(--x)}
 .cell.o{color:var(--o)}
 .cell.win{background:#3a2f78;box-shadow:inset 0 0 0 2px var(--brand-2)}
 .status{margin:0;font-weight:700;min-height:1.6em;text-align:center}
 .caption{margin:0;color:var(--muted);font-size:.88rem;text-align:center;max-width:26em}
-
-/* sections */
 .section{padding:3rem 0}
 .section h2{font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:1.6rem}
 .games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-.games li{
-  display:flex;gap:1rem;align-items:flex-start;padding:1.2rem;border-radius:var(--radius);
-  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);
-}
-.badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;font-size:1.7rem;
-  background:color-mix(in srgb,var(--c) 22%,transparent)}
+.games li{display:flex;gap:1rem;align-items:flex-start;padding:1.2rem;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c)}
+.badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;font-size:1.7rem;background:color-mix(in srgb,var(--c) 22%,transparent)}
 .games h3{font-size:1.2rem;margin-bottom:.25rem}
 .games p{margin:0;color:var(--muted);font-size:.97rem}
-
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
 .facts>div{padding:1.4rem;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--line)}
 .facts h3{font-size:1.15rem;margin-bottom:.5rem}
 .facts p{margin:0;color:var(--muted)}
-
 .about p{max-width:42em;color:var(--muted)}
-
 .site-footer{margin-top:3rem;border-top:1px solid var(--line);padding:1.6rem 0;color:var(--muted);font-size:.92rem}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
 .foot p{margin:0}
-
-@media (max-width:820px){
-  .hero{grid-template-columns:1fr;padding-top:2rem;gap:2.2rem}
-}
-@media (max-width:420px){
-  .cta-row{gap:.6rem}
-  .cta-row .btn.primary{padding:.8rem 1rem;font-size:1rem}
-  .download-stat{padding:.5rem .8rem}
-  .download-stat small{display:none}
-}
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-}
-
-.prose{max-width:760px;padding:3.5rem 0 2rem}
-.prose h1{font-size:clamp(2rem,4.5vw,3rem);margin-bottom:.4rem}
-.prose h2{font-size:1.45rem;margin:2.2rem 0 .6rem}
-.prose p{color:var(--muted);margin:.7rem 0}
-.updated{font-size:.92rem}
-.site-nav a[aria-current="page"]{color:#fff}
-
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:2rem;gap:2.2rem}}
+@media (max-width:420px){.site-nav{gap:.8rem;font-size:.95rem}.cta-row{gap:.6rem}.cta-row .btn.primary{padding:.8rem 1rem;font-size:1rem}.download-stat{padding:.5rem .8rem}.download-stat small{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header">
-    <div class="wrap bar">
-      <a class="brand" href="index.html" title="Home"><span class="logo" aria-hidden="true">G</span>Gamevio</a>
-      <nav class="site-nav" aria-label="Main">
-        <a href="#games">Games</a>
-        <a href="#about">About</a>
-        <a href="privacy.html">Privacy</a>
-        <a id="ads-tab" href="index.html?ads">Ads</a>
-        <a href="index.html?videos">Videos Ads</a>
-      </nav>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" title="Home"><span class="logo" aria-hidden="true">G</span>Gamevio</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#games">Games</a>
+      <a href="#about">About</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap top-cta" aria-label="Download Gamevio">
+    <div class="cta-row">
+      <a class="btn primary" id="download-app" href="https://github.com/unaezedivine95-collab/Gamevio/releases/latest/download/gamevio.apk">Download Gamevio for Android</a>
+      <div class="download-stat" aria-live="polite">
+        <strong id="download-count">Loading…</strong>
+        <span>Downloads</span>
+        <small>Counts download-button clicks, not verified installations.</small>
+      </div>
     </div>
-  </header>
+    <p class="cta-fine">Free to play. Contains ads. Android APK, over 100 MB. After downloading, follow the install steps below.</p>
+  </section>
 
-  <main id="main">
+  <section class="wrap install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">How to download and install Gamevio</h2>
+    <p class="sub">Gamevio downloads as an APK file from our GitHub release page. You don’t need a GitHub account.</p>
+    <ol class="steps" id="install-steps">
+      <li><strong>Tap “Download Gamevio for Android”</strong> at the top of this page. The download of <strong>gamevio.apk</strong> starts by itself. If your browser asks, tap <strong>Download</strong> or <strong>Keep</strong>.</li>
+      <li><strong>Wait for it to finish.</strong> The file is over 100 MB, so Wi-Fi is best.</li>
+      <li><strong>Open the file</strong> from the download notification, or in <strong>Files</strong> / <strong>My Files</strong> under <strong>Downloads</strong>.</li>
+      <li><strong>Allow the install if Android asks.</strong> Tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, then go back. If Play Protect offers to scan the app, let it.</li>
+      <li><strong>Tap Install</strong>, then <strong>Open</strong>. You can turn “Allow from this source” off again afterwards.</li>
+    </ol>
+    <p class="note">Android asks for permission before installing apps from outside the Play Store.</p>
+  </section>
 
-    <p id="ads-note" class="wrap" role="status" hidden>Tap anywhere on this page to see a sponsor’s ad.</p>
-
-    <!-- VIDEOS ADS (shown only on index.html?videos) -->
-    <section id="video-ads" class="wrap section" aria-labelledby="video-title" hidden>
-      <h2 id="video-title">Videos Ads</h2>
-      <p>Press play to watch. A sponsor’s video ad plays first.</p>
-      <video id="ad-video" playsinline style="width:100%;max-width:720px;aspect-ratio:16/9">
-        <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-      </video>
-    </section>
-
-    <!-- DOWNLOAD BUTTON + COUNTER (top of page, side by side) -->
-    <section class="wrap top-cta" aria-label="Download Gamevio">
-      <div class="cta-row">
-        <a class="btn primary" id="download-app" href="<a href="https://github.com/unaezedivine95-collab/Gamevio/releases/latest/download/gamevio.apk">
-  Download Gamevio
-</a>" target="_blank" rel="noopener">Download Gamevio for Android</a>
-        <div class="download-stat" aria-live="polite">
-          <strong id="download-count">Loading…</strong>
-          <span>Downloads</span>
-          <small>Counts download-button clicks, not verified installations.</small>
-        </div>
-      </div>
-      <p class="cta-fine">Free to play. Contains ads. Android APK download. After downloading, follow the install steps below.</p>
-    </section>
-
-    <!-- HOW TO INSTALL -->
-    <section class="wrap install" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">How to download and install Gamevio</h2>
-      <p class="sub">Gamevio is an Android APK file, so the steps are a little different from the Play Store.</p>
-      <ol>
-        <li><strong>Tap the "Download Gamevio for Android" button</strong> at the top of this page. The file saves to your phone's <strong>Downloads</strong> folder. If Google shows a "can't scan for viruses" page, tap <strong>Download anyway</strong>.</li>
-        <li><strong>Open your file folder</strong> (the <strong>Files</strong> or <strong>My Files</strong> app, then <strong>Downloads</strong>), or tap <strong>Open</strong> on the download notification.</li>
-        <li><strong>Tap the Gamevio file</strong> (it ends in <strong>.apk</strong>) to start the install.</li>
-        <li><strong>Allow the install if Android asks.</strong> If "Install unknown apps" is blocked, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, then go back. If Play Protect offers to scan the app, let it. You can turn the setting off again after installing.</li>
-        <li><strong>Tap Install</strong>, then <strong>Open</strong>, and start playing.</li>
-      </ol>
-      <p class="note"><strong>Why the prompts?</strong> Android asks for permission before installing apps from outside the Play Store.</p>
-    </section>
-
-    <section class="wrap hero">
-      <div class="hero-copy">
-        <h1>Quick games for any spare minute</h1>
-        <p class="lead">Gamevio is a free collection of seven fun games for Android, from action runners and fruit puzzles to classic Ludo, Whot, and Tic Tac Toe.</p>
-      </div>
-
-      <div class="board-wrap">
-        <div id="board" class="board" role="group" aria-label="Tic-tac-toe board"></div>
-        <p id="status" class="status" aria-live="polite">Your move. You are X.</p>
-        <button id="reset" class="btn small" type="button">New game</button>
-        <p class="caption">Try it: this is Tic Tac Toe, one of the seven games in the app.</p>
-        <noscript><p class="caption">Turn on JavaScript to play this demo.</p></noscript>
-      </div>
-    </section>
-
-    <section id="games" class="wrap section" aria-labelledby="games-title">
-      <h2 id="games-title">The seven games</h2>
-      <ul class="games">
-        <li style="--c:#34d27b"><span class="badge" aria-hidden="true">🏃</span><div><h3>Adventure Run</h3><p>Jump, dodge obstacles, and sprint as far as you can in a fast-paced endless run.</p></div></li>
-        <li style="--c:#ff5fa2"><span class="badge" aria-hidden="true">🍓</span><div><h3>Fruit Crush</h3><p>Match colorful fruits and clear combos to rack up high scores.</p></div></li>
-        <li style="--c:#ff9a3c"><span class="badge" aria-hidden="true">🍉</span><div><h3>Fruit Cutter</h3><p>Swipe fast to slice flying fruit while avoiding hazards before time runs out.</p></div></li>
-        <li style="--c:#8b8dff"><span class="badge" aria-hidden="true">⚔️</span><div><h3>Lone Warrior</h3><p>Battle waves of enemies and test your reflexes as a solo fighter.</p></div></li>
-        <li style="--c:#2fd4c9"><span class="badge" aria-hidden="true">🎲</span><div><h3>Ludo</h3><p>Roll the dice and race your tokens home in the classic board game.</p></div></li>
-        <li style="--c:#d9a066"><span class="badge" aria-hidden="true">🃏</span><div><h3>Whot</h3><p>Match shapes and numbers and be the first player to empty your hand.</p></div></li>
-        <li style="--c:#5b9bff"><span class="badge" aria-hidden="true">❌</span><div><h3>Tic Tac Toe</h3><p>Classic X and O strategy for quick matches anytime.</p></div></li>
-      </ul>
-    </section>
-
-    <section class="wrap section" aria-labelledby="know-title">
-      <h2 id="know-title">Good to know</h2>
-      <div class="facts">
-        <div>
-          <h3>Free, with ads</h3>
-          <p>Gamevio shows ads from third-party ad networks. An optional rewarded video lets you earn in-app coins.</p>
-        </div>
-        <div>
-          <h3>No account needed</h3>
-          <p>The games run on your device. You don't sign up or enter personal details to play.</p>
-        </div>
-        <div>
-          <h3>Your data</h3>
-          <p>Read the <a href="privacy.html">privacy policy</a> to see how ads and device information are handled.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="about" class="wrap section about" aria-labelledby="about-title">
-      <h2 id="about-title">About the developer</h2>
-      <p>I'm Unaeze Divine, born in 2007. I make Gamevio with Flutter and publish it under Wonder.</p>
-      <p>Feedback and bug reports are welcome. Email <a href="mailto:unaezedivine95@gmail.com">unaezedivine95@gmail.com</a>.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap foot">
-      <p>&copy; 2026 Unaeze Divine, Wonder</p>
-      <p><a href="privacy.html">Privacy policy</a></p>
+  <section class="wrap hero">
+    <div>
+      <h1>Quick games for any spare minute</h1>
+      <p class="lead">Gamevio is a free collection of seven fun games for Android, from action runners and fruit puzzles to classic Ludo, Whot, and Tic Tac Toe.</p>
     </div>
-  </footer>
+    <div class="board-wrap">
+      <div id="board" class="board" role="group" aria-label="Tic-tac-toe board"></div>
+      <p id="status" class="status" aria-live="polite">Your move. You are X.</p>
+      <button id="reset" class="btn small" type="button">New game</button>
+      <p class="caption">Try it: this is Tic Tac Toe, one of the seven games in the app.</p>
+      <noscript><p class="caption">Turn on JavaScript to play this demo.</p></noscript>
+    </div>
+  </section>
 
-  <script>
+  <section id="games" class="wrap section" aria-labelledby="games-title">
+    <h2 id="games-title">The seven games</h2>
+    <ul class="games">
+      <li style="--c:#34d27b"><span class="badge" aria-hidden="true">🏃</span><div><h3>Adventure Run</h3><p>Jump, dodge obstacles, and sprint as far as you can in a fast-paced endless run.</p></div></li>
+      <li style="--c:#ff5fa2"><span class="badge" aria-hidden="true">🍓</span><div><h3>Fruit Crush</h3><p>Match colorful fruits and clear combos to rack up high scores.</p></div></li>
+      <li style="--c:#ff9a3c"><span class="badge" aria-hidden="true">🍉</span><div><h3>Fruit Cutter</h3><p>Swipe fast to slice flying fruit while avoiding hazards before time runs out.</p></div></li>
+      <li style="--c:#8b8dff"><span class="badge" aria-hidden="true">⚔️</span><div><h3>Lone Warrior</h3><p>Battle waves of enemies and test your reflexes as a solo fighter.</p></div></li>
+      <li style="--c:#2fd4c9"><span class="badge" aria-hidden="true">🎲</span><div><h3>Ludo</h3><p>Roll the dice and race your tokens home in the classic board game.</p></div></li>
+      <li style="--c:#d9a066"><span class="badge" aria-hidden="true">🃏</span><div><h3>Whot</h3><p>Match shapes and numbers and be the first player to empty your hand.</p></div></li>
+      <li style="--c:#5b9bff"><span class="badge" aria-hidden="true">❌</span><div><h3>Tic Tac Toe</h3><p>Classic X and O strategy for quick matches anytime.</p></div></li>
+    </ul>
+  </section>
+
+  <section class="wrap section" aria-labelledby="know-title">
+    <h2 id="know-title">Good to know</h2>
+    <div class="facts">
+      <div><h3>Free, with ads</h3><p>Gamevio shows ads from third-party ad networks. An optional rewarded video lets you earn in-app coins.</p></div>
+      <div><h3>No account needed</h3><p>The games run on your device. You don't sign up or enter personal details to play.</p></div>
+      <div><h3>Your data</h3><p>Read the <a href="privacy.html">privacy policy</a> to see how ads and device information are handled.</p></div>
+    </div>
+  </section>
+
+  <section id="about" class="wrap section about" aria-labelledby="about-title">
+    <h2 id="about-title">About the developer</h2>
+    <p>I'm Unaeze Divine, born in 2007. I make Gamevio with Flutter and publish it under Wonder.</p>
+    <p>Feedback and bug reports are welcome. Email <a href="mailto:unaezedivine95@gmail.com">unaezedivine95@gmail.com</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <p>&copy; 2026 Unaeze Divine, Wonder</p>
+    <p><a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+<dialog id="popup" class="popup" aria-labelledby="popup-title">
+  <h2 id="popup-title">Your download is starting</h2>
+  <p class="sub">Here is what to do next:</p>
+  <ol class="steps" id="popup-steps"></ol>
+  <form method="dialog"><button class="btn primary">OK, got it</button></form>
+</dialog>
+
+<script>
 (function () {
   "use strict";
 
+  /* ---------- Download popup ---------- */
+  var dlBtn = document.getElementById("download-app");
+  var popup = document.getElementById("popup");
+  // The popup reuses the steps on the page, so you only edit them once.
+  document.getElementById("popup-steps").innerHTML = document.getElementById("install-steps").innerHTML;
+  dlBtn.addEventListener("click", function () {
+    // The link still starts the download; the popup just opens on top.
+    if (popup.showModal && !popup.open) popup.showModal();
+  });
+
   /* ---------- Download counter ---------- */
-  // Shared, free counter service. Change NAMESPACE to something unique to you.
   var NAMESPACE = "gamevio-unaeze";
   var KEY = "apk-downloads";
   var API = "https://abacus.jasoncameron.dev";
-
-  // false = count EVERY click (good for testing).
-  // true  = count each device once per 24 hours (stops repeat clicks inflating the number).
-  var COUNT_ONCE_PER_DEVICE = true;
+  var COUNT_ONCE_PER_DEVICE = true; // count each device once per 24 hours
   var FLAG = "gamevio_download_counted_at";
   var WINDOW_MS = 24 * 60 * 60 * 1000;
 
   var countEl = document.getElementById("download-count");
-  var statEl = countEl ? countEl.closest(".download-stat") : null;
-  var dlBtn = document.getElementById("download-app");
+  var statEl = countEl.closest(".download-stat");
   var current = null;
 
   function show(n) {
     current = Number(n) || 0;
-    if (countEl) countEl.textContent = current.toLocaleString("en-US");
+    countEl.textContent = current.toLocaleString("en-US");
   }
-
   function request(path) {
     return fetch(API + path, { cache: "no-store", keepalive: true }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     });
   }
-
   function loadCount() {
     request("/get/" + NAMESPACE + "/" + KEY)
       .then(function (d) { show(d.value || 0); })
       .catch(function () {
-        // key does not exist yet: create it at 0
         request("/create/" + NAMESPACE + "/" + KEY + "?initializer=0")
           .then(function () { show(0); })
-          .catch(function () { if (countEl) countEl.textContent = "-"; });
+          .catch(function () { countEl.textContent = "-"; });
       });
   }
-
   function alreadyCounted() {
     if (!COUNT_ONCE_PER_DEVICE) return false;
     try {
@@ -341,38 +235,27 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       return t && (Date.now() - t) < WINDOW_MS;
     } catch (e) { return false; }
   }
-
   function sendHit(retry) {
     request("/hit/" + NAMESPACE + "/" + KEY)
       .then(function (d) { if (typeof d.value === "number") show(d.value); })
       .catch(function () { if (retry) setTimeout(function () { sendHit(false); }, 1200); });
   }
-
-  function registerDownload() {
+  dlBtn.addEventListener("click", function () {
     if (alreadyCounted()) return;
     try { localStorage.setItem(FLAG, String(Date.now())); } catch (e) {}
-    // show the new number right away, then confirm with the server value
     if (current !== null) show(current + 1);
-    if (statEl) {
-      statEl.classList.remove("bump");
-      void statEl.offsetWidth;
-      statEl.classList.add("bump");
-    }
+    statEl.classList.remove("bump");
+    void statEl.offsetWidth;
+    statEl.classList.add("bump");
     sendHit(true);
-  }
-
-  if (dlBtn) dlBtn.addEventListener("click", registerDownload);
+  });
   loadCount();
 
   /* ---------- Tic Tac Toe demo ---------- */
   var boardEl = document.getElementById("board");
   var statusEl = document.getElementById("status");
-  var resetBtn = document.getElementById("reset");
-  if (!boardEl) return;
-
   var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  var cells = [];
-  var state, over, busy;
+  var cells, state, over, busy;
 
   function build() {
     boardEl.innerHTML = "";
@@ -382,12 +265,11 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       b.type = "button";
       b.className = "cell";
       b.setAttribute("aria-label", "Square " + (i + 1) + ", empty");
-      (function (idx) { b.addEventListener("click", function () { play(idx); }); })(i);
+      b.addEventListener("click", play.bind(null, i));
       boardEl.appendChild(b);
       cells.push(b);
     }
   }
-
   function winner(s) {
     for (var i = 0; i < LINES.length; i++) {
       var l = LINES[i];
@@ -395,7 +277,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     }
     return null;
   }
-
   function mark(i, who) {
     state[i] = who;
     cells[i].textContent = who;
@@ -403,7 +284,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     cells[i].disabled = true;
     cells[i].setAttribute("aria-label", "Square " + (i + 1) + ", " + who);
   }
-
   function minimax(s, turn) {
     var w = winner(s);
     if (w) return w.who === "O" ? 1 : -1;
@@ -419,7 +299,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     }
     return best;
   }
-
   function computerMove() {
     var empty = [], i;
     for (i = 0; i < 9; i++) if (!state[i]) empty.push(i);
@@ -434,7 +313,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     });
     return pick;
   }
-
   function finish() {
     var w = winner(state);
     if (w) {
@@ -451,7 +329,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     }
     return false;
   }
-
   function play(i) {
     if (over || busy || state[i]) return;
     mark(i, "X");
@@ -464,7 +341,6 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       if (!finish()) statusEl.textContent = "Your move. You are X.";
     }, 450);
   }
-
   function reset() {
     state = Array(9).fill(null);
     over = false;
@@ -472,54 +348,9 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     build();
     statusEl.textContent = "Your move. You are X.";
   }
-
-  resetBtn.addEventListener("click", reset);
+  document.getElementById("reset").addEventListener("click", reset);
   reset();
 })();
-
 </script>
-
-  <!-- Ads: only the Ads tab shows them -->
-  <script type="text/javascript">
-    // Paste your Adsterra Smartlink between the quotes to open an ad on EVERY tap of the Ads tab.
-    var AD_LINK = "";
-
-    var adsTab = document.getElementById('ads-tab');
-    if (AD_LINK) {
-      adsTab.href = AD_LINK;
-      adsTab.target = '_blank';
-      adsTab.rel = 'noopener sponsored';
-    } else if (location.search === '?ads') {
-      // PopCash popunder, loaded only in the Ads view
-      document.getElementById('ads-note').hidden = false;
-      var uid = '508358';
-      var wid = '760774';
-      var pop_tag = document.createElement('script');pop_tag.src='//cdn.popcash.net/show.js';document.body.appendChild(pop_tag);
-      pop_tag.onerror = function() {pop_tag = document.createElement('script');pop_tag.src='//cdn2.popcash.net/show.js';document.body.appendChild(pop_tag)};
-    }
-  </script>
-
-  <!-- ExoClick video ad, zone 6147592 -->
-  <script>
-    if (location.search === '?videos') {
-      document.getElementById('video-ads').hidden = false;
-      var fp = document.createElement('script');
-      fp.src = 'https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js';
-      fp.onload = function () {
-        fluidPlayer('ad-video', {
-          layoutControls: { fillToContainer: false },
-          vastOptions: {
-            adList: [{
-              roll: 'preRoll',
-              // block_ad_types=101 blocks adult (NSFW) ads
-              vastTag: 'https://s.magsrv.com/v1/vast.php?idzone=6147592&block_ad_types=101'
-            }],
-            adCTAText: 'Advertisement'
-          }
-        });
-      };
-      document.body.appendChild(fp);
-    }
-  </script>
 </body>
 </html>
