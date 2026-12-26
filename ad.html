@@ -5,19 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gamevio video ad</title>
 <style>
-  body { margin:0; background:#000; color:#fff; font-family:sans-serif; text-align:center }
-  p { padding:16px }
+  html, body { margin:0; height:100%; overflow:hidden; background:#000; color:#fff; font-family:sans-serif; text-align:center }
+  body { display:flex; flex-direction:column }
+  #stage { width:min(100vw, 70vh); margin:0 auto; flex:none }
+  #banners { flex:1; min-height:0; position:relative; overflow:hidden }
+  /* 2 x 2 grid of 300x250 banners, scaled by fit() to the space left */
+  #grid { position:absolute; top:50%; left:50%; width:608px; height:508px;
+          display:grid; grid-template-columns:300px 300px; grid-template-rows:250px 250px; gap:8px }
+  .slot { width:300px; height:250px; overflow:hidden }
+  ins { display:block }
 </style>
 </head>
 <body>
-<video id="v" autoplay playsinline style="width:100%;aspect-ratio:16/9">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-</video>
-<p>Your sponsor's video ad will start automatically.</p>
+<div id="stage">
+  <video id="v" autoplay playsinline style="width:100%;aspect-ratio:16/9">
+    <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div id="banners">
+  <div id="grid">
+    <div class="slot"><ins class="eas6a97888e2" data-zoneid="6151398" data-block-ad-types="101"></ins></div>
+    <div class="slot"><ins class="eas6a97888e2" data-zoneid="6151398" data-block-ad-types="101"></ins></div>
+    <div class="slot"><ins class="eas6a97888e2" data-zoneid="6151398" data-block-ad-types="101"></ins></div>
+    <div class="slot"><ins class="eas6a97888e2" data-zoneid="6151398" data-block-ad-types="101"></ins></div>
+  </div>
+</div>
+
 <script>
   // "Ads" only exists inside the app; in a normal browser this just logs.
   function send(m) { if (window.Ads) { Ads.postMessage(m); } else { console.log(m); } }
   window.open = function (u) { send('open:' + u); return null; };
+
+  // Shrink the banner grid so all four show without scrolling.
+  function fit() {
+    var box = document.getElementById('banners');
+    var s = Math.min(1, box.clientWidth / 608, box.clientHeight / 508);
+    document.getElementById('grid').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('banners'));
+  fit();
 
   function start() {
     try {
@@ -57,6 +85,8 @@
     }
   }
 </script>
+<script async src="https://a.magsrv.com/ad-provider.js"></script>
+<script>(window.AdProvider = window.AdProvider || []).push({ serve: {} });</script>
 <script src="https://cdn.fluidplayer.com/v3/current/fluidplayer.min.js"
   onload="start()" onerror="send('unavailable:ad player did not load')"></script>
 </body>
