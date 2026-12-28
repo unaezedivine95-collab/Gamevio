@@ -199,7 +199,7 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
   function refresh() {
     fetch(SB + "/rest/v1/rpc/gamevio_counts", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: "{}" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { show("download-count", d.downloads); show("install-count", d.installs); })
+      .then(function (d) { show("download-count", 31 + d.downloads); show("install-count", 31 + d.installs); })
       .catch(function () {
         document.getElementById("download-count").textContent = "-";
         document.getElementById("install-count").textContent = "-";
