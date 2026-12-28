@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamevio download stats</title><link rel="icon" href="ic_launcher.png">
+<style>body{margin:0;padding:2rem 1.2rem;background:#120e26;color:#f1eeff;font-family:system-ui,sans-serif;max-width:480px;margin-inline:auto}
+img{width:64px;border-radius:16px}p{color:#a9a2cf}strong{display:block;font-size:3rem;color:#4fe0d4}a{color:#9b83ff}</style></head><body>
+<img src="ic_launcher.png" alt="" onerror="this.hidden=true">
+<h1>Gamevio download stats</h1>
+<p>Downloads started<strong id="d">…</strong></p>
+<p>Completed installs (app opened)<strong id="i">…</strong></p>
+<p><a href="index.html">Back to Gamevio</a></p>
+<script>
+fetch("https://yvziawfbdnlygudqboil.supabase.co/rest/v1/rpc/gamevio_counts", { method: "POST", headers: { apikey: "sb_publishable_Ig-cpKPW3hmNez3pdeBxNw_27mqU0Oc", "Content-Type": "application/json" }, body: "{}" })
+  .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+  .then(function (d) { document.getElementById("d").textContent = d.downloads; document.getElementById("i").textContent = d.installs; })
+  .catch(function () { document.getElementById("d").textContent = document.getElementById("i").textContent = "-"; });
+</script></body></html>
