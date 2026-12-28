@@ -157,11 +157,16 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     <p>Gamevio is a mobile app with simple mini games. It is published by Unaeze Divine under the name Wonder. This page explains what information the app handles.</p>
 
     <h2>What Gamevio collects</h2>
-    <p>Gamevio doesn't ask you to create an account and doesn't ask for your name, email address, phone number, contacts or location. Scores and in-app coins are kept only while the app is open, and they aren't sent to us.</p>
+    <p>Gamevio doesn't ask you to create an account and doesn't ask for your name, email address, phone number, contacts or precise (GPS) location. Scores and in-app coins are kept only while the app is open, and they aren't sent to us.</p>
 
     <h2>Website downloads and install count</h2>
     <p>When you download the app from our website, our download service (hosted on Supabase) records your IP address, which indicates your approximate location, and the time. We use this to count downloads and spot abuse. It is visible only to the developer, is never published, and the IP address is removed after 90 days (on the next visit to the service). You can email us to ask for it to be removed.</p>
-    <p>The first time the app is opened, it tells the same service that it was installed, and your IP address and the time are recorded in the same way. No name or account is sent.</p>
+
+    <h2>App usage</h2>
+    <p>The app asks for your permission before recording your IP address (which indicates your approximate location) and which games you tap. If you say no, only an install is counted, without storing your IP address. This is kept in our Supabase database, and IP addresses are removed after 90 days (on the next visit to the service).</p>
+
+    <h2>Notifications</h2>
+    <p>We use OneSignal to send game reminders. OneSignal processes a device notification ID and technical information such as your IP address, device type and app version. You can turn notifications off in your phone settings.</p>
 
     <h2>Advertising</h2>
     <p>Gamevio is free and shows ads from third-party ad networks, currently including the Yandex Advertising Network. To show, measure and limit ads, and to prevent fraud, these networks may collect and use information such as your device's advertising ID, IP address, device type, operating system version, and how you interact with ads.</p>
