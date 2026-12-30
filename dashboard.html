@@ -1,35 +1,116 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Gamevio dashboard</title>
-<style>body{margin:0 auto;max-width:560px;padding:1.2rem;background:#120e26;color:#f1eeff;font-family:system-ui,sans-serif}
-input,button{font:inherit;padding:.7rem;margin:.3rem 0;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #342b63}
-button{background:#7a5cff;color:#fff}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #342b63}[hidden]{display:none}</style></head><body>
-<h1>Gamevio users</h1>
-<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button id="go">Sign in</button></div>
-<p id="msg"></p>
-<div id="data" hidden><button id="reload">Refresh</button><h2>Per day</h2><table id="days"></table><h2>Latest opens (Lagos time)</h2><table id="recent"></table></div>
+<meta name="robots" content="noindex"><title>Gamevio dashboard</title><link rel="icon" href="ic_launcher.png">
+<style>
+:root{color-scheme:dark;--card:#1d1740;--line:#342b63;--muted:#a9a2cf;--a:#7a5cff;--b:#4fe0d4}
+body{margin:0 auto;max-width:960px;padding:1.2rem;background:#120e26;color:#f1eeff;font-family:system-ui,sans-serif}
+h2{font-size:1.05rem;margin:0 0 .8rem}[hidden]{display:none!important}
+input,button{font:inherit;padding:.7rem 1rem;border-radius:10px;border:1px solid var(--line);box-sizing:border-box}
+input{width:100%;margin:.3rem 0;background:var(--card);color:inherit}
+button{background:var(--a);color:#fff;cursor:pointer}button:disabled{opacity:.6}button.plain{background:var(--card)}
+header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}header h1{margin:0;flex:1}
+.muted{color:var(--muted);font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem;margin:1rem 0}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.card strong{display:block;font-size:2rem;color:var(--b)}
+.panel{margin:1rem 0;overflow-x:auto}
+.tabs{display:flex;gap:.5rem;margin-bottom:.8rem}.tabs button{padding:.35rem .9rem;background:none}.tabs button[aria-pressed=true]{background:var(--a)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:200px}
+.col{flex:1;min-width:26px;max-width:70px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem}
+.bars{display:flex;align-items:flex-end;gap:2px;width:100%;height:150px}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--b)}.bars i+i{background:var(--a)}
+.row{display:grid;grid-template-columns:8rem 1fr 3rem;gap:.6rem;align-items:center;margin:.35rem 0}.row b{height:12px;border-radius:6px;background:var(--b)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;border-bottom:1px solid var(--line)}
+</style></head><body>
+<header><h1>Gamevio users</h1><button id="reload" hidden>Refresh</button><button id="out" class="plain" hidden>Sign out</button></header>
+<form id="login"><input id="email" type="email" placeholder="Email" autocomplete="username" required><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button>Sign in</button></form>
+<p id="msg" class="muted" aria-live="polite"></p>
+<div id="data" hidden>
+  <div class="cards" id="cards"></div>
+  <div class="panel"><h2>Usage</h2>
+    <div class="tabs"><button data-k="days">Daily</button><button data-k="months">Monthly</button><button data-k="years">Yearly</button></div>
+    <div class="chart" id="chart"></div>
+    <p class="muted"><span style="color:var(--b)">■</span> Users &nbsp; <span style="color:var(--a)">■</span> Opens</p>
+    <table id="period"></table></div>
+  <div class="panel"><h2>Most tapped games</h2><div id="games"></div></div>
+  <div class="panel"><h2>Latest opens (Lagos time)</h2><table id="recent"></table></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var db = supabase.createClient("https://yvziawfbdnlygudqboil.supabase.co", "sb_publishable_Ig-cpKPW3hmNez3pdeBxNw_27mqU0Oc");
 var $ = function (id) { return document.getElementById(id); };
+var data = null, view = "days", busy = false;
+function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 function fill(table, head, rows) {
   table.textContent = "";
   [head].concat(rows).forEach(function (cells, i) {
     var tr = table.insertRow();
-    cells.forEach(function (c) { var td = document.createElement(i ? "td" : "th"); td.textContent = c; tr.appendChild(td); });
+    cells.forEach(function (c) { tr.appendChild(el(i ? "td" : "th", c)); });
   });
 }
-async function load() {
-  var r = await db.rpc("gamevio_usage");
-  if (r.error) { $("msg").textContent = r.error.message; return; }
-  $("msg").textContent = ""; $("login").hidden = true; $("data").hidden = false;
-  fill($("days"), ["Date", "Users", "Opens"], r.data.days.map(function (d) { return [d.day, d.users, d.opens]; }));
-  fill($("recent"), ["Date and time", "User"], r.data.recent.map(function (x) { return [x.at, x.device]; }));
+function find(list, label) { return list.find(function (x) { return x.label === label; }) || { users: 0, opens: 0 }; }
+function chart() {
+  var rows = data[view].slice(0, view === "days" ? 14 : 12).reverse();
+  var max = Math.max.apply(null, [1].concat(rows.map(function (r) { return r.opens; })));
+  $("chart").textContent = rows.length ? "" : "No data yet.";
+  rows.forEach(function (r) {
+    var col = el("div", undefined, "col"), bars = el("div", undefined, "bars");
+    col.title = r.label + ": " + r.users + " users, " + r.opens + " opens";
+    [r.users, r.opens].forEach(function (v) { var bar = el("i"); bar.style.height = (v / max * 100) + "%"; bars.appendChild(bar); });
+    col.append(el("span", r.opens), bars, el("span", view === "days" ? r.label.slice(5) : r.label));
+    $("chart").appendChild(col);
+  });
+  fill($("period"), [{ days: "Date", months: "Month", years: "Year" }[view], "Users", "Opens"],
+    data[view].map(function (r) { return [r.label, r.users, r.opens]; }));
+  document.querySelectorAll("[data-k]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === view); });
 }
-$("go").onclick = async function () {
+function render() {
+  var today = find(data.days, data.today), t = data.totals;
+  $("cards").textContent = "";
+  [["Users today", today.users], ["Opens today", today.opens],
+   ["Users this month", find(data.months, data.today.slice(0, 7)).users],
+   ["Users this year", find(data.years, data.today.slice(0, 4)).users],
+   ["All-time users", t.users], ["Downloads started", t.downloads],
+   ["Downloads completed", t.completed], ["Installs", t.installs]].forEach(function (c) {
+    var card = el("div", c[0], "card"); card.prepend(el("strong", c[1])); $("cards").appendChild(card);
+  });
+  chart();
+  var top = Math.max.apply(null, [1].concat(data.games.map(function (g) { return g.taps; })));
+  $("games").textContent = data.games.length ? "" : "No game taps yet.";
+  data.games.forEach(function (g) {
+    var row = el("div", undefined, "row"), bar = el("b");
+    bar.style.width = (g.taps / top * 100) + "%";
+    var track = el("span"); bar.style.display = "block"; track.appendChild(bar);
+    row.append(el("span", g.label), track, el("span", g.taps));
+    $("games").appendChild(row);
+  });
+  fill($("recent"), ["Date and time", "User"], data.recent.map(function (x) { return [x.at, x.device]; }));
+}
+function show(signedIn) { $("login").hidden = signedIn; $("data").hidden = $("reload").hidden = $("out").hidden = !signedIn; }
+async function load() {
+  if (busy) return;
+  busy = true; $("reload").disabled = true; $("reload").textContent = "Refreshing…";
+  try {
+    var r = await db.rpc("gamevio_usage");
+    if (r.error) throw r.error;
+    data = r.data;
+    if (!data.months) throw new Error("Run dashboard.sql in Supabase, then press Refresh.");
+    show(true); render();
+    $("msg").textContent = "Last updated " + new Date().toLocaleTimeString("en-GB", { timeZone: "Africa/Lagos" }) + " (Lagos)";
+  } catch (e) {
+    $("reload").hidden = $("out").hidden = false;
+    $("msg").textContent = "Could not load: " + e.message;
+  } finally {
+    busy = false; $("reload").disabled = false; $("reload").textContent = "Refresh";
+  }
+}
+$("login").onsubmit = async function (e) {
+  e.preventDefault();
   var r = await db.auth.signInWithPassword({ email: $("email").value, password: $("pass").value });
   if (r.error) $("msg").textContent = r.error.message; else load();
 };
 $("reload").onclick = load;
+$("out").onclick = async function () { await db.auth.signOut(); data = null; show(false); $("msg").textContent = ""; };
+document.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { view = b.dataset.k; chart(); }; });
 db.auth.getSession().then(function (r) { if (r.data.session) load(); });
+setInterval(function () { if (data && !document.hidden) load(); }, 60000);
 </script></body></html>
