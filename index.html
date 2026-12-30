@@ -120,7 +120,7 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
       <button class="btn" id="install-btn" type="button">Install</button>
     </div>
     <div class="stats" aria-live="polite">
-      <div class="download-stat"><strong id="download-count">…</strong><span id="download-label">Downloads started</span></div>
+      <div class="download-stat"><strong id="download-count">…</strong><span id="download-label">Downloads completed</span></div>
       <div class="download-stat"><strong id="install-count">…</strong><span>Installs</span><small>Counted when the app is first opened</small></div>
     </div>
     <p class="cta-fine">Free, contains ads. Android APK, over 100 MB. <strong>Please don’t leave this site until your download is complete</strong>, and don’t cancel it.</p>
@@ -204,14 +204,17 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
   var popup = document.getElementById("popup");
   document.getElementById("popup-steps").innerHTML = document.getElementById("install-steps").innerHTML;
   function openPopup() { if (popup.showModal && !popup.open) popup.showModal(); }
-  /* Progress bar: works when gamevio.apk is in the same folder as this page. */
-  var APK = "gamevio.apk";
+  /* Progress bar: uses the files made by split_apk.dart, in the apk folder. */
+  var info = null;
   var bar = document.getElementById("dlbar");
   var text = document.getElementById("dltext");
   var progress = document.getElementById("dlprogress");
   var saveBtn = document.getElementById("dlsave");
-  var hosted = false, busy = false, fileUrl = null;
-  fetch(APK, { method: "HEAD" }).then(function (r) { hosted = r.ok; }).catch(function () {});
+  var busy = false, fileUrl = null;
+  fetch("apk/parts.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { info = d; })
+    .catch(function () {});
 
   function save() {
     var a = document.createElement("a");
@@ -240,26 +243,24 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
     // Record the download in Supabase without fetching a second copy.
     fetch(SB + "/functions/v1/gamevio", { redirect: "manual" }).catch(function () {});
     try {
-      var res = await fetch(APK);
-      if (!res.ok || !res.body) throw new Error(res.status);
-      var total = Number(res.headers.get("content-length"));
-      var reader = res.body.getReader();
       var chunks = [], got = 0;
-      while (true) {
-        var part = await reader.read();
-        if (part.done) break;
-        chunks.push(part.value);
-        got += part.value.length;
-        var mb = (got / 1048576).toFixed(1) + " MB";
-        if (total) {
-          var pct = Math.min(99, Math.floor(got / total * 100));
+      for (var i = 0; i < info.parts.length; i++) {
+        var res = await fetch("apk/" + info.parts[i]);
+        if (!res.ok || !res.body) throw new Error(res.status);
+        var reader = res.body.getReader();
+        while (true) {
+          var part = await reader.read();
+          if (part.done) break;
+          chunks.push(part.value);
+          got += part.value.length;
+          var pct = Math.min(99, Math.floor(got / info.size * 100));
           progress.value = pct;
-          text.textContent = "Downloading " + pct + "% (" + mb + "). Keep this page open.";
-        } else {
-          progress.removeAttribute("value");
-          text.textContent = "Downloading " + mb + ". Keep this page open.";
+          text.textContent = "Downloading " + pct + "%. Please wait until it is completed.";
         }
       }
+      if (got !== info.size) throw new Error("incomplete");
+      fetch(SB + "/functions/v1/gamevio?done=1", { method: "POST", mode: "no-cors" })
+        .then(refresh).catch(function () {});
       fileUrl = URL.createObjectURL(new Blob(chunks, { type: "application/vnd.android.package-archive" }));
       progress.value = 100;
       text.textContent = "Download 100% complete. Tap below, then open the file to install.";
@@ -272,7 +273,7 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
   }
 
   dlBtn.addEventListener("click", function (e) {
-    if (!hosted || !window.ReadableStream) { openPopup(); return; } // normal download
+    if (!info || !window.ReadableStream) { openPopup(); return; } // normal download
     e.preventDefault();
     if (fileUrl) save(); else if (!busy) download();
   });
@@ -281,7 +282,7 @@ h1{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;letter-spacing:-.02em}
   function refresh() {
     fetch(SB + "/rest/v1/rpc/gamevio_counts", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: "{}" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { show("download-count", 31 + d.downloads); show("install-count", 31 + d.installs); })
+      .then(function (d) { show("download-count", 31 + d.completed); show("install-count", 31 + d.installs); })
       .catch(function () {
         document.getElementById("download-count").textContent = "-";
         document.getElementById("install-count").textContent = "-";
