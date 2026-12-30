@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Gamevio dashboard</title>
+<style>body{margin:0 auto;max-width:560px;padding:1.2rem;background:#120e26;color:#f1eeff;font-family:system-ui,sans-serif}
+input,button{font:inherit;padding:.7rem;margin:.3rem 0;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #342b63}
+button{background:#7a5cff;color:#fff}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #342b63}[hidden]{display:none}</style></head><body>
+<h1>Gamevio users</h1>
+<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button id="go">Sign in</button></div>
+<p id="msg"></p>
+<div id="data" hidden><button id="reload">Refresh</button><h2>Per day</h2><table id="days"></table><h2>Latest opens (Lagos time)</h2><table id="recent"></table></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var db = supabase.createClient("https://yvziawfbdnlygudqboil.supabase.co", "sb_publishable_Ig-cpKPW3hmNez3pdeBxNw_27mqU0Oc");
+var $ = function (id) { return document.getElementById(id); };
+function fill(table, head, rows) {
+  table.textContent = "";
+  [head].concat(rows).forEach(function (cells, i) {
+    var tr = table.insertRow();
+    cells.forEach(function (c) { var td = document.createElement(i ? "td" : "th"); td.textContent = c; tr.appendChild(td); });
+  });
+}
+async function load() {
+  var r = await db.rpc("gamevio_usage");
+  if (r.error) { $("msg").textContent = r.error.message; return; }
+  $("msg").textContent = ""; $("login").hidden = true; $("data").hidden = false;
+  fill($("days"), ["Date", "Users", "Opens"], r.data.days.map(function (d) { return [d.day, d.users, d.opens]; }));
+  fill($("recent"), ["Date and time", "User"], r.data.recent.map(function (x) { return [x.at, x.device]; }));
+}
+$("go").onclick = async function () {
+  var r = await db.auth.signInWithPassword({ email: $("email").value, password: $("pass").value });
+  if (r.error) $("msg").textContent = r.error.message; else load();
+};
+$("reload").onclick = load;
+db.auth.getSession().then(function (r) { if (r.data.session) load(); });
+</script></body></html>
