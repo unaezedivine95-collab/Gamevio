@@ -14,18 +14,109 @@ main{width:min(720px,100% - 2rem);margin:0 auto;padding:1.5rem 0;text-align:cent
 h1{margin:0 0 .3rem;font-size:1.8rem}
 p{color:#a9a2cf;margin:.4rem 0 1rem}
 a{color:#9b83ff}
-.banner{width:300px;max-width:100%;min-height:250px;margin:1rem auto}
+.player{position:relative;width:100%;aspect-ratio:16/9;margin:1rem auto;background:#000;overflow:hidden}
+.player video,#adBox{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;background:#9b83ff;color:#120e26;border:0;border-radius:6px;padding:.4rem 1rem;cursor:pointer}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
   <h1>Sponsored</h1>
   <p>Ads help keep Gamevio free.</p>
-  <div class="banner">
-    <script async src="https://ads.livcosys.com/sdk/v1.js"></script>
-    <ins class="livads-unit" data-livads-unit="lu_32d1b3e7f29bf71962da3246" data-livads-width="300" data-livads-height="250" data-livads-format="in-article" style="display:block;min-height:250px"></ins>
+
+  <div class="player" id="player">
+    <video id="video" playsinline muted></video>
+    <div id="adBox"></div>
   </div>
+  <p id="status" role="status">Loading ad…</p>
+  <p>
+    <button id="sound" type="button" hidden>Turn sound on</button>
+    <button id="retry" type="button" hidden>Try again</button>
+  </p>
+
   <a href="index.html">Back to Gamevio</a>
 </main>
+
+<script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
+<script>
+(function () {
+  var VAST_TAG = "https://vast.yomeno.xyz/vast?spot_id=1511498";
+
+  var player = document.getElementById("player");
+  var video = document.getElementById("video");
+  var statusText = document.getElementById("status");
+  var soundBtn = document.getElementById("sound");
+  var retryBtn = document.getElementById("retry");
+  var adsManager = null;
+
+  retryBtn.onclick = function () { location.reload(); };
+
+  function finish(message) {
+    if (adsManager) adsManager.destroy();
+    adsManager = null;
+    statusText.textContent = message;
+    soundBtn.hidden = true;
+    retryBtn.hidden = false;
+  }
+
+  function onError(e) {
+    console.warn("Ad error:", e.getError().toString());
+    finish("No ad is available right now.");
+  }
+
+  if (!window.google || !google.ima) {
+    finish("The ad player was blocked. Turn off your ad blocker and try again.");
+    return;
+  }
+
+  var container = new google.ima.AdDisplayContainer(document.getElementById("adBox"), video);
+  var loader = new google.ima.AdsLoader(container);
+
+  loader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, onError);
+  loader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, function (e) {
+    adsManager = e.getAdsManager(video);
+    var Ad = google.ima.AdEvent.Type;
+
+    adsManager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, onError);
+    adsManager.addEventListener(Ad.STARTED, function () {
+      statusText.textContent = "";
+      soundBtn.hidden = false;
+    });
+    adsManager.addEventListener(Ad.ALL_ADS_COMPLETED, function () {
+      finish("Thanks for supporting Gamevio.");
+    });
+
+    try {
+      adsManager.init(player.clientWidth, player.clientHeight, google.ima.ViewMode.NORMAL);
+      adsManager.setVolume(0);
+      adsManager.start();
+    } catch (err) {
+      finish("The ad could not start.");
+    }
+  });
+
+  soundBtn.onclick = function () {
+    if (!adsManager) return;
+    var muted = adsManager.getVolume() === 0;
+    adsManager.setVolume(muted ? 1 : 0);
+    soundBtn.textContent = muted ? "Turn sound off" : "Turn sound on";
+  };
+
+  window.addEventListener("resize", function () {
+    if (adsManager) adsManager.resize(player.clientWidth, player.clientHeight, google.ima.ViewMode.NORMAL);
+  });
+
+  container.initialize();
+
+  var request = new google.ima.AdsRequest();
+  request.adTagUrl = VAST_TAG;
+  request.linearAdSlotWidth = player.clientWidth;
+  request.linearAdSlotHeight = player.clientHeight;
+  request.setAdWillAutoPlay(true);
+  request.setAdWillPlayMuted(true);
+  loader.requestAds(request);
+})();
+</script>
 </body>
 </html>
