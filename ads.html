@@ -54,8 +54,12 @@ a{color:#9b83ff}
     playBtn.hidden = false;
   }
 
-  function onError() {
-    done("No video ad is available right now. Try again later.");
+  function onError(e) {
+    var err = e && e.getError ? e.getError() : e;
+    console.error("Ad error:", err);
+    var code = err && err.getErrorCode ? err.getErrorCode() : "unknown";
+    var text = err && err.getMessage ? err.getMessage() : String(err || "");
+    done("No video ad could play. Error " + code + ": " + text);
   }
 
   function onLoaded(e) {
@@ -68,7 +72,7 @@ a{color:#9b83ff}
     try {
       manager.init(screenEl.clientWidth, screenEl.clientHeight, google.ima.ViewMode.NORMAL);
       manager.start();
-    } catch (err) { onError(); }
+    } catch (err) { onError(err); }
   }
 
   function setup() {
