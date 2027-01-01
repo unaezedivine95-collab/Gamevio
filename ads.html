@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120e26">
+<title>Video ad - Gamevio</title>
+<link rel="icon" href="ic_launcher.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#120e26;color:#f1eeff;font:1.05rem/1.6 system-ui,sans-serif}
+main{width:min(720px,100% - 2rem);margin:0 auto;padding:1.5rem 0}
+h1{margin:0 0 .3rem;font-size:1.8rem}
+p{color:#a9a2cf;margin:.4rem 0 1rem}
+a{color:#9b83ff}
+.screen{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid #342b63;border-radius:16px;overflow:hidden}
+.screen video,#adbox{position:absolute;inset:0;width:100%;height:100%}
+#play{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:2;font:700 1.1rem system-ui,sans-serif;color:#fff;background:#7a5cff;border:0;border-radius:14px;padding:.9rem 1.6rem;cursor:pointer}
+#play[hidden]{display:none}
+:focus-visible{outline:3px solid #4fe0d4;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Video ad</h1>
+  <p>Watching helps keep Gamevio free.</p>
+  <div class="screen" id="screen">
+    <video id="video" playsinline></video>
+    <div id="adbox"></div>
+    <button id="play" type="button">Play video ad</button>
+  </div>
+  <p id="status" aria-live="polite">Tap the button to start.</p>
+  <a href="index.html">Back to Gamevio</a>
+</main>
+
+<script src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AD_TAG = "https://sneakywitness.com/dOmoF.zCd/GQNbvVZEGLUg/WeAma9hurZBURl/kePpTlcd4mMKTIAA5/MPjCEttGN-zzgPxYMgDhkLy/N/QT";
+
+  var screenEl = document.getElementById("screen");
+  var video = document.getElementById("video");
+  var playBtn = document.getElementById("play");
+  var statusEl = document.getElementById("status");
+  var container, loader, manager;
+
+  function done(message) {
+    if (manager) { manager.destroy(); manager = null; }
+    if (loader) loader.contentComplete();
+    statusEl.textContent = message;
+    playBtn.textContent = "Play another ad";
+    playBtn.hidden = false;
+  }
+
+  function onError() {
+    done("No video ad is available right now. Try again later.");
+  }
+
+  function onLoaded(e) {
+    manager = e.getAdsManager(video);
+    var T = google.ima.AdEvent.Type;
+    manager.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, onError);
+    manager.addEventListener(T.STARTED, function () { statusEl.textContent = "Ad playing."; });
+    manager.addEventListener(T.ALL_ADS_COMPLETED, function () { done("Thanks for watching."); });
+    manager.addEventListener(T.SKIPPED, function () { done("Ad skipped."); });
+    try {
+      manager.init(screenEl.clientWidth, screenEl.clientHeight, google.ima.ViewMode.NORMAL);
+      manager.start();
+    } catch (err) { onError(); }
+  }
+
+  function setup() {
+    container = new google.ima.AdDisplayContainer(document.getElementById("adbox"), video);
+    loader = new google.ima.AdsLoader(container);
+    loader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, onLoaded);
+    loader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, onError);
+  }
+
+  playBtn.addEventListener("click", function () {
+    if (!window.google || !google.ima) {
+      statusEl.textContent = "The ad player is blocked. Turn off your ad blocker and reload.";
+      return;
+    }
+    if (!loader) setup();
+    container.initialize(); // must run inside the tap on phones
+    playBtn.hidden = true;
+    statusEl.textContent = "Loading ad…";
+    var request = new google.ima.AdsRequest();
+    request.adTagUrl = AD_TAG;
+    request.linearAdSlotWidth = screenEl.clientWidth;
+    request.linearAdSlotHeight = screenEl.clientHeight;
+    loader.requestAds(request);
+  });
+
+  window.addEventListener("resize", function () {
+    if (manager) manager.resize(screenEl.clientWidth, screenEl.clientHeight, google.ima.ViewMode.NORMAL);
+  });
+})();
+</script>
+</body>
+</html>
